@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard | Student Marks Predictor</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="center">
+
+    <div class="card">
+        <h2>Predict Student Marks</h2>
+
+        <input type="number" id="study_hours" placeholder="Study Hours" min="0">
+        <input type="number" id="attendance" placeholder="Attendance %" min="0" max="100">
+        <input type="number" id="previous_score" placeholder="Previous Score" min="0" max="100">
+
+        <button onclick="predict()">Predict</button>
+
+        <h3 id="result"></h3>
+
+        <a href="/logout" class="logout">Logout</a>
+    </div>
+
+<script>
+async function predict() {
+    const response = await fetch("/predict", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            study_hours: Number(document.getElementById("study_hours").value),
+            attendance: Number(document.getElementById("attendance").value),
+            previous_score: Number(document.getElementById("previous_score").value)
+        })
+    });
+
+    const data = await response.json();
+
+    if (response.ok) {
+        document.getElementById("result").innerText =
+            "Predicted Marks: " + data.predicted_marks;
+    } else {
+        document.getElementById("result").innerText =
+            data.detail || "Error occurred";
+    }
+}
+</script>
+
+</body>
+</html>
